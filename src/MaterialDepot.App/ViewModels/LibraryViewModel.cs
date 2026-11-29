@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.IO;
 using System.Windows.Data;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -82,6 +83,13 @@ public sealed partial class LibraryViewModel : ObservableObject
     /// The project in the chosen worktree: what the import writes to and the "in project" marks are read from.
     /// </summary>
     public StrideProject? TargetProject => SelectedWorktree?.Target.Project ?? SelectedProject;
+
+    /// <summary>
+    /// The asset folder of <see cref="TargetProject"/> when it does not exist, for example because its worktree was
+    /// removed; then nothing can be marked as in the project. <see langword="null"/> while the folder is there.
+    /// </summary>
+    [ObservableProperty]
+    public partial string? MissingProjectFolder { get; set; }
 
     [ObservableProperty]
     public partial bool IsScanning { get; set; }
@@ -181,26 +189,32 @@ public sealed partial class LibraryViewModel : ObservableObject
 
     private void ShowProjects()
     {
-        var selected = SelectedProject?.Name;
+        // Two projects may share a name, so the whole entry is looked for first; the name only when the entry was edited.
+        var selected = SelectedProject;
         Projects.Clear();
         foreach (var project in session.Settings.Projects)
         {
             Projects.Add(project);
         }
 
-        SelectedProject = Projects.FirstOrDefault(project => project.Name == selected) ?? Projects.FirstOrDefault();
+        SelectedProject = Projects.FirstOrDefault(project => project == selected)
+            ?? Projects.FirstOrDefault(project => project.Name == selected?.Name)
+            ?? Projects.FirstOrDefault();
     }
 
     private async Task RefreshProjectStemsAsync()
     {
         var project = TargetProject;
-        var stems = project is null ? new HashSet<string>() : await Task.Run(() => inventory.ImportedStems(project));
+        var (stems, missingFolder) = project is null
+            ? (new HashSet<string>(), null)
+            : await Task.Run(() => (inventory.ImportedStems(project), Directory.Exists(project.AssetsPath) ? null : project.AssetsPath));
         if (!Equals(project, TargetProject))
         {
             return;
         }
 
         projectStems = stems;
+        MissingProjectFolder = missingFolder;
         foreach (var card in sets)
         {
             card.IsInProject = IsInProject(card.Set.Albedo?.Stem);

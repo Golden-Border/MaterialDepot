@@ -35,6 +35,9 @@
             </ComboBox>
             <Button DockPanel.Dock="Left" Margin="12,0,0,0" Content="{x:Static res:Strings.Library_Rescan}" Command="{Binding RescanCommand}" />
             <TextBlock DockPanel.Dock="Right" Text="{Binding Summary}" Style="{StaticResource MutedText}" FontSize="12.5" VerticalAlignment="Center" />
+            <TextBlock DockPanel.Dock="Right" Margin="0,0,16,0" Text="{x:Static res:Strings.Library_ProjectFolderMissing}"
+                       Foreground="{StaticResource Warning}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"
+                       ToolTip="{Binding MissingProjectFolder}" Visibility="{Binding MissingProjectFolder, Converter={StaticResource Presence}}" />
         </DockPanel>
 
         <ListBox Grid.Row="1" ItemsSource="{Binding Sets}" SelectedItem="{Binding SelectedSet}"
