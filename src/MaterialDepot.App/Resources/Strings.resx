@@ -90,6 +90,9 @@
   <data name="Library_Rescan" xml:space="preserve">
     <value>Rescan</value>
   </data>
+  <data name="Library_ProjectFolderMissing" xml:space="preserve">
+    <value>Project folder not found</value>
+  </data>
   <data name="Library_InProject" xml:space="preserve">
     <value>in project</value>
   </data>
