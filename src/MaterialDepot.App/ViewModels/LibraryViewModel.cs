@@ -39,7 +39,7 @@ public sealed partial class LibraryViewModel : ObservableObject
         this.worktreeFinder = worktreeFinder;
         this.dialogs = dialogs;
         Sets = CollectionViewSource.GetDefaultView(sets);
-        Sets.Filter = item => item is TextureSetCardViewModel card && card.Matches(SearchText);
+        Sets.Filter = item => item is TextureSetCardViewModel card && IsShown(card);
         Projects = new ObservableCollection<StrideProject>(session.Settings.Projects);
         SelectedProject = Projects.FirstOrDefault();
         session.LibraryChanged += (_, _) => ShowLibrary();
@@ -52,6 +52,24 @@ public sealed partial class LibraryViewModel : ObservableObject
 
     [ObservableProperty]
     public partial string SearchText { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Whether only the sets that came from the downloads since the program started are shown.
+    /// </summary>
+    [ObservableProperty]
+    public partial bool ShowOnlyNew { get; set; }
+
+    /// <summary>
+    /// How many sets came from the downloads since the program started.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasNewSets))]
+    [NotifyPropertyChangedFor(nameof(OnlyNewLabel))]
+    public partial int NewCount { get; set; }
+
+    public bool HasNewSets => NewCount > 0;
+
+    public string OnlyNewLabel => string.Format(Strings.Library_OnlyNew, NewCount);
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ImportCommand))]
@@ -146,6 +164,12 @@ public sealed partial class LibraryViewModel : ObservableObject
         UpdateSummary();
     }
 
+    partial void OnShowOnlyNewChanged(bool value)
+    {
+        Sets.Refresh();
+        UpdateSummary();
+    }
+
     partial void OnSelectedProjectChanged(StrideProject? value) => ShowWorktrees();
 
     partial void OnSelectedWorktreeChanged(WorktreeOption? value) => _ = RefreshProjectStemsAsync();
@@ -179,9 +203,16 @@ public sealed partial class LibraryViewModel : ObservableObject
         sets.Clear();
         foreach (var set in session.Library)
         {
-            var card = new TextureSetCardViewModel(set, root) { IsInProject = IsInProject(set.Albedo?.Stem) };
+            var card = new TextureSetCardViewModel(set, root) { IsInProject = IsInProject(set.Albedo?.Stem), IsNew = session.NewArrivals.Contains(set) };
             sets.Add(card);
             _ = card.LoadThumbnailAsync(thumbnails);
+        }
+
+        NewCount = sets.Count(card => card.IsNew);
+        if (NewCount == 0)
+        {
+            // The filter would show an empty grid, and its check box is disabled then, so it could not be turned off.
+            ShowOnlyNew = false;
         }
 
         UpdateSummary();
@@ -231,11 +262,13 @@ public sealed partial class LibraryViewModel : ObservableObject
             ? string.Format(Strings.Library_ProjectInWorktree, project.Name, worktree.Branch)
             : project.Name;
 
+    private bool IsShown(TextureSetCardViewModel card) => card.Matches(SearchText) && (!ShowOnlyNew || card.IsNew);
+
     private bool IsInProject(string? albedoStem) => albedoStem is not null && projectStems.Contains(albedoStem);
 
     private void UpdateSummary()
     {
-        var shown = sets.Count(card => card.Matches(SearchText));
+        var shown = sets.Count(IsShown);
         var inProject = sets.Count(card => card.IsInProject);
         var projectPart = TargetProject is { } project ? string.Format(Strings.Library_SummaryInProject, inProject, TargetName(project)) : string.Empty;
         Summary = shown == sets.Count

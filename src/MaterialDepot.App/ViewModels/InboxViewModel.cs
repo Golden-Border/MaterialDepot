@@ -143,6 +143,7 @@ public sealed partial class InboxViewModel : ObservableObject
         try
         {
             var result = await Task.Run(() => archiver.Archive(item.Candidate, setName, libraryRoot, move));
+            session.NewArrivals.Add(result);
             LastAction = Describe(result, setName);
             if (result.Conflicts.Count > 0)
             {

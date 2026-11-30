@@ -102,6 +102,18 @@
   <data name="Library_CloudToolTip" xml:space="preserve">
     <value>At least one map is only in the cloud, not on this computer.</value>
   </data>
+  <data name="Library_NewBadge" xml:space="preserve">
+    <value>New</value>
+  </data>
+  <data name="Library_NewToolTip" xml:space="preserve">
+    <value>Came from the downloads since the program started.</value>
+  </data>
+  <data name="Library_OnlyNew" xml:space="preserve">
+    <value>Only new ({0})</value>
+  </data>
+  <data name="Library_OnlyNewToolTip" xml:space="preserve">
+    <value>Shows only the sets that came from the downloads since the program started.</value>
+  </data>
   <data name="Library_NoSelection" xml:space="preserve">
     <value>Select a set to view it or to import it into a project.</value>
   </data>
