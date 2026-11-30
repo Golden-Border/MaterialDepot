@@ -21,7 +21,7 @@ public static partial class TextureSetNaming
         var prefix = storePrefixes.FirstOrDefault(p => baseName.StartsWith(p, StringComparison.OrdinalIgnoreCase));
         var rest = prefix is null ? baseName : baseName[prefix.Length..];
         var tokens = rest.Split('_', StringSplitOptions.RemoveEmptyEntries)
-            .Where(token => !Resolution().IsMatch(token) && !TileSize().IsMatch(token))
+            .Where(token => !Resolution().IsMatch(token) && !TileSizeToken().IsMatch(token))
             .ToList();
 
         // textures.com puts a category first (TCom_Metal_GoldOld_1K); the name is what follows it.
@@ -38,14 +38,16 @@ public static partial class TextureSetNaming
     /// <summary>
     /// The tile size in metres when the base name carries one, as textures.com's <c>_4x4_</c> or <c>_3.5x3.5_</c> does.
     /// </summary>
-    public static double? TileSizeMeters(string baseName)
+    public static TileSize? TileSizeOf(string baseName)
     {
         foreach (var token in baseName.Split('_'))
         {
-            var match = TileSize().Match(token);
+            var match = TileSizeToken().Match(token);
             if (match.Success)
             {
-                return double.Parse(match.Groups["width"].Value, CultureInfo.InvariantCulture);
+                return new TileSize(
+                    double.Parse(match.Groups["width"].Value, CultureInfo.InvariantCulture),
+                    double.Parse(match.Groups["height"].Value, CultureInfo.InvariantCulture));
             }
         }
 
@@ -82,6 +84,6 @@ public static partial class TextureSetNaming
     [GeneratedRegex(@"^\d+k$", RegexOptions.IgnoreCase)]
     private static partial Regex Resolution();
 
-    [GeneratedRegex(@"^(?<width>\d+(\.\d+)?)x\d+(\.\d+)?$", RegexOptions.IgnoreCase)]
-    private static partial Regex TileSize();
+    [GeneratedRegex(@"^(?<width>\d+(\.\d+)?)x(?<height>\d+(\.\d+)?)$", RegexOptions.IgnoreCase)]
+    private static partial Regex TileSizeToken();
 }

@@ -1,11 +1,13 @@
 using System.IO.Compression;
 using System.Security.Cryptography;
+using MaterialDepot.Core.Library;
+using MaterialDepot.Core.Textures;
 
 namespace MaterialDepot.Core.Downloads;
 
 public sealed class DownloadArchiver(IFileRemover fileRemover) : IDownloadArchiver
 {
-    public ArchiveResult Archive(DownloadCandidate candidate, string setName, string libraryRoot, bool move)
+    public ArchiveResult Archive(DownloadCandidate candidate, string setName, string libraryRoot, bool move, TileSize? tileSize = null)
     {
         if (string.IsNullOrWhiteSpace(setName) || setName.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
         {
@@ -29,6 +31,11 @@ public sealed class DownloadArchiver(IFileRemover fileRemover) : IDownloadArchiv
 
             Copy(file, target);
             copied.Add(target);
+        }
+
+        if (tileSize is not null)
+        {
+            SetInfoFile.WriteTileSize(setDirectory, candidate.BaseName, tileSize);
         }
 
         List<string> removed = [];

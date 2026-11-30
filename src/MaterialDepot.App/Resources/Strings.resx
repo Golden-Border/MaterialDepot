@@ -129,6 +129,18 @@
   <data name="Library_CloudHint" xml:space="preserve">
     <value>At least one map is only in the cloud. The import downloads it; if that fails, make the folder always available on this device through the sync client's context menu in Explorer.</value>
   </data>
+  <data name="Library_TileSize" xml:space="preserve">
+    <value>Real-world size (m)</value>
+  </data>
+  <data name="Library_TileSizeToolTip" xml:space="preserve">
+    <value>Width x height of one tile in metres, such as 2 x 2; textures.com states it for most sets. Stored with the set and used for UVScale when importing into Stride.</value>
+  </data>
+  <data name="Library_InvalidTileSize" xml:space="preserve">
+    <value>Expected width x height in metres, such as 2 x 2, or one number for a square tile. Not saved.</value>
+  </data>
+  <data name="Library_TileSizeSaveFailed" xml:space="preserve">
+    <value>The size could not be saved: {0}</value>
+  </data>
   <data name="Library_Summary" xml:space="preserve">
     <value>{0} sets{1}</value>
   </data>
@@ -149,6 +161,12 @@
   </data>
   <data name="Inbox_SetNameToolTip" xml:space="preserve">
     <value>Folder in the library; best the product name from textures.com</value>
+  </data>
+  <data name="Inbox_TileSize" xml:space="preserve">
+    <value>Size (m)</value>
+  </data>
+  <data name="Inbox_TileSizeToolTip" xml:space="preserve">
+    <value>Real-world size of one tile in metres, width x height, such as 2 x 2; prefilled when the file name states it. Used for UVScale when the set is imported into Stride.</value>
   </data>
   <data name="Inbox_Move" xml:space="preserve">
     <value>Move</value>
@@ -185,6 +203,9 @@
   </data>
   <data name="Inbox_DeleteFailed" xml:space="preserve">
     <value>Deleting failed:&#xA;{0}</value>
+  </data>
+  <data name="Inbox_InvalidTileSize" xml:space="preserve">
+    <value>“{0}” is not a size. Expected width x height in metres, such as 2 x 2, or one number for a square tile.</value>
   </data>
   <data name="Inbox_InvalidSetName" xml:space="preserve">
     <value>“{0}” is not a valid folder name.</value>
@@ -226,13 +247,10 @@
     <value>Subfolder for the PNGs and the .sdtex; usually the product name of the set</value>
   </data>
   <data name="Import_TileSize" xml:space="preserve">
-    <value>Tile size (m, optional)</value>
+    <value>Tile size (m)</value>
   </data>
   <data name="Import_TileSizeHint" xml:space="preserve">
-    <value>Only fill in if the texture should have its real size; textures.com states it, 20 × 20 cm is 0.2. At real size, a fine texture can blur into a single colour from the game camera.</value>
-  </data>
-  <data name="Import_TileSizeFromName" xml:space="preserve">
-    <value>According to the file name, {0} m per tile.</value>
+    <value>Width x height, or one number for a square tile; prefilled with the size stored in the library. Empty keeps UVScale at 1. At real size, a fine texture can blur into a single colour from the game camera.</value>
   </data>
   <data name="Import_MetersPerUvUnit" xml:space="preserve">
     <value>Metres per UV unit</value>
@@ -241,7 +259,7 @@
     <value>How many metres one UV unit covers on the meshes the material is meant for.</value>
   </data>
   <data name="Import_UvScaleToolTip" xml:space="preserve">
-    <value>Default 1; with a tile size, calculated from the two fields above</value>
+    <value>One number for both directions or X x Y; with a tile size, calculated from the two fields above</value>
   </data>
   <data name="Import_MaterialId" xml:space="preserve">
     <value>Material Id (optional)</value>

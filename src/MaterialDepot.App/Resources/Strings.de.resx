@@ -129,6 +129,18 @@
   <data name="Library_CloudHint" xml:space="preserve">
     <value>Mindestens eine Map liegt nur in der Cloud. Die Übernahme lädt sie herunter; schlägt das fehl, den Ordner im Explorer über das Kontextmenü des Sync-Clients dauerhaft lokal verfügbar machen.</value>
   </data>
+  <data name="Library_TileSize" xml:space="preserve">
+    <value>Natürliche Größe (m)</value>
+  </data>
+  <data name="Library_TileSizeToolTip" xml:space="preserve">
+    <value>Breite x Höhe einer Kachel in Metern, etwa 2 x 2; textures.com nennt sie bei den meisten Sets. Wird beim Set gespeichert und bestimmt beim Import nach Stride das UVScale.</value>
+  </data>
+  <data name="Library_InvalidTileSize" xml:space="preserve">
+    <value>Erwartet wird Breite x Höhe in Metern, etwa 2 x 2, oder eine Zahl für eine quadratische Kachel. Nicht gespeichert.</value>
+  </data>
+  <data name="Library_TileSizeSaveFailed" xml:space="preserve">
+    <value>Die Größe konnte nicht gespeichert werden: {0}</value>
+  </data>
   <data name="Library_Summary" xml:space="preserve">
     <value>{0} Sets{1}</value>
   </data>
@@ -149,6 +161,12 @@
   </data>
   <data name="Inbox_SetNameToolTip" xml:space="preserve">
     <value>Ordner in der Bibliothek; am besten der Produktname von textures.com</value>
+  </data>
+  <data name="Inbox_TileSize" xml:space="preserve">
+    <value>Größe (m)</value>
+  </data>
+  <data name="Inbox_TileSizeToolTip" xml:space="preserve">
+    <value>Natürliche Größe einer Kachel in Metern, Breite x Höhe, etwa 2 x 2; vorbelegt, wenn der Dateiname sie nennt. Bestimmt beim Import nach Stride das UVScale.</value>
   </data>
   <data name="Inbox_Move" xml:space="preserve">
     <value>Verschieben</value>
@@ -185,6 +203,9 @@
   </data>
   <data name="Inbox_DeleteFailed" xml:space="preserve">
     <value>Das Löschen ist fehlgeschlagen:&#xA;{0}</value>
+  </data>
+  <data name="Inbox_InvalidTileSize" xml:space="preserve">
+    <value>„{0}“ ist keine Größe. Erwartet wird Breite x Höhe in Metern, etwa 2 x 2, oder eine Zahl für eine quadratische Kachel.</value>
   </data>
   <data name="Inbox_InvalidSetName" xml:space="preserve">
     <value>„{0}“ taugt nicht als Ordnername.</value>
@@ -226,13 +247,10 @@
     <value>Unterordner für die PNGs und die .sdtex; üblich ist der Produktname des Sets</value>
   </data>
   <data name="Import_TileSize" xml:space="preserve">
-    <value>Kachelgröße (m, optional)</value>
+    <value>Kachelgröße (m)</value>
   </data>
   <data name="Import_TileSizeHint" xml:space="preserve">
-    <value>Nur ausfüllen, wenn die Textur in echter Größe liegen soll; textures.com gibt sie an, 20 × 20 cm ist 0,2. In echter Größe kann eine feine Textur aus der Spielkamera zu einer einzigen Farbe verschwimmen.</value>
-  </data>
-  <data name="Import_TileSizeFromName" xml:space="preserve">
-    <value>Laut Dateiname {0} m je Kachel.</value>
+    <value>Breite x Höhe oder eine Zahl für eine quadratische Kachel; vorbelegt mit der Größe aus der Bibliothek. Leer bleibt UVScale bei 1. In echter Größe kann eine feine Textur aus der Spielkamera zu einer einzigen Farbe verschwimmen.</value>
   </data>
   <data name="Import_MetersPerUvUnit" xml:space="preserve">
     <value>Meter pro UV-Einheit</value>
@@ -241,7 +259,7 @@
     <value>Wie viele Meter eine UV-Einheit auf den Meshes abdeckt, für die das Material gedacht ist.</value>
   </data>
   <data name="Import_UvScaleToolTip" xml:space="preserve">
-    <value>Standard 1; mit einer Kachelgröße errechnet aus den beiden Feldern darüber</value>
+    <value>Eine Zahl für beide Richtungen oder X x Y; mit einer Kachelgröße errechnet aus den beiden Feldern darüber</value>
   </data>
   <data name="Import_MaterialId" xml:space="preserve">
     <value>Material-Id (optional)</value>

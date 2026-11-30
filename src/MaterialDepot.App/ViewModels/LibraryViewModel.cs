@@ -6,6 +6,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MaterialDepot.App.Resources;
 using MaterialDepot.App.Services;
+using MaterialDepot.Core.Library;
 using MaterialDepot.Core.Stride;
 
 namespace MaterialDepot.App.ViewModels;
@@ -138,7 +139,7 @@ public sealed partial class LibraryViewModel : ObservableObject
             return;
         }
 
-        var import = new ImportViewModel(card.Set, project, importer, dialogs) { Thumbnail = card.Thumbnail, TargetName = TargetName(project) };
+        var import = new ImportViewModel(card.Set, card.TileSize, project, importer, dialogs) { Thumbnail = card.Thumbnail, TargetName = TargetName(project) };
         if (dialogs.ShowImport(import))
         {
             _ = RefreshProjectStemsAsync();
@@ -204,6 +205,7 @@ public sealed partial class LibraryViewModel : ObservableObject
         foreach (var set in session.Library)
         {
             var card = new TextureSetCardViewModel(set, root) { IsInProject = IsInProject(set.Albedo?.Stem), IsNew = session.NewArrivals.Contains(set) };
+            card.PropertyChanged += OnCardChanged;
             sets.Add(card);
             _ = card.LoadThumbnailAsync(thumbnails);
         }
@@ -216,6 +218,23 @@ public sealed partial class LibraryViewModel : ObservableObject
         }
 
         UpdateSummary();
+    }
+
+    private void OnCardChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (sender is not TextureSetCardViewModel card || e.PropertyName != nameof(TextureSetCardViewModel.TileSize))
+        {
+            return;
+        }
+
+        try
+        {
+            SetInfoFile.WriteTileSize(card.Set.Directory, card.Set.BaseName, card.TileSize);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            dialogs.ShowError(string.Format(Strings.Library_TileSizeSaveFailed, exception.Message));
+        }
     }
 
     private void ShowProjects()

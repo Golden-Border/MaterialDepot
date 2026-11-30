@@ -103,6 +103,58 @@ public sealed class TextureLibraryScannerTests : IDisposable
         sut.Scan(library.Combine("missing"), MapFileParser.Default).ShouldBeEmpty();
     }
 
+    [Fact]
+    public void Scan_TakesTheTileSizeFromTheFileNames()
+    {
+        // Arrange
+        Touch("Rock Base 5", "TCom_Rock_Base5_2x2_2K_albedo.tif", "TCom_Rock_Base5_2x2_2K_normal.tif");
+
+        // Act
+        var set = sut.Scan(library.Path, MapFileParser.Default).ShouldHaveSingleItem();
+
+        // Assert
+        set.BaseName.ShouldBe("TCom_Rock_Base5_2x2_2K");
+        set.TileSize.ShouldBe(new TileSize(2, 2));
+    }
+
+    [Fact]
+    public void Scan_PrefersTheStoredTileSizeOverTheFileNames()
+    {
+        // Arrange
+        Touch("Rock Base 5", "TCom_Rock_Base5_2x2_2K_albedo.tif", "TCom_Rock_Base5_2x2_2K_normal.tif");
+        SetInfoFile.WriteTileSize(library.Combine("Rock Base 5"), "TCom_Rock_Base5_2x2_2K", new TileSize(1.8, 1.8));
+
+        // Act
+        var set = sut.Scan(library.Path, MapFileParser.Default).ShouldHaveSingleItem();
+
+        // Assert
+        set.TileSize.ShouldBe(new TileSize(1.8, 1.8));
+    }
+
+    [Fact]
+    public void Scan_FolderWithTwoSets_GivesEachItsStoredTileSize()
+    {
+        // Arrange
+        Touch("Cliff Rock", "TCom_Rock_Cliff_A_2K_albedo.tif", "TCom_Rock_Cliff_A_2K_normal.tif", "TCom_Rock_Cliff_B_2K_albedo.tif");
+        SetInfoFile.WriteTileSize(library.Combine("Cliff Rock"), "TCom_Rock_Cliff_B_2K", new TileSize(3, 3));
+
+        // Act
+        var sets = sut.Scan(library.Path, MapFileParser.Default);
+
+        // Assert
+        sets.Select(set => set.TileSize).ShouldBe([null, new TileSize(3, 3)]);
+    }
+
+    [Fact]
+    public void Scan_WithoutSizeAnywhere_HasNoTileSize()
+    {
+        // Arrange
+        Touch("Heavy Rust 3", "TCom_HeavyRust3_1K_albedo.tif", "TCom_HeavyRust3_1K_normal.tif");
+
+        // Act & Assert
+        sut.Scan(library.Path, MapFileParser.Default).ShouldHaveSingleItem().TileSize.ShouldBeNull();
+    }
+
     private void Touch(string folder, params string[] fileNames)
     {
         var directory = library.Combine(folder);

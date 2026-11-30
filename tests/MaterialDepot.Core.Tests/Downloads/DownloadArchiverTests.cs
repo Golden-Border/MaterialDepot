@@ -1,5 +1,6 @@
 using System.IO.Compression;
 using MaterialDepot.Core.Downloads;
+using MaterialDepot.Core.Library;
 using MaterialDepot.Core.Textures;
 using Moq;
 
@@ -122,6 +123,35 @@ public sealed class DownloadArchiverTests : IDisposable
 
         // Act & Assert
         Should.Throw<ArgumentException>(() => sut.Archive(candidate, setName, library, move: false));
+    }
+
+    [Fact]
+    public void Archive_WithATileSize_StoresItWithTheSet()
+    {
+        // Arrange
+        var candidate = Candidate(Loose("TCom_HeavyRust3_1K_albedo.tif", [1]));
+
+        // Act
+        sut.Archive(candidate, "Heavy Rust 3", library, move: false, new TileSize(0.2, 0.2));
+
+        // Assert
+        SetInfoFile.ReadTileSizes(Path.Combine(library, "Heavy Rust 3"))["TCom_HeavyRust3_1K"].ShouldBe(new TileSize(0.2, 0.2));
+    }
+
+    [Fact]
+    public void Archive_WithoutATileSize_KeepsOneStoredBefore()
+    {
+        // Arrange
+        var setDirectory = Path.Combine(library, "Heavy Rust 3");
+        Directory.CreateDirectory(setDirectory);
+        SetInfoFile.WriteTileSize(setDirectory, "TCom_HeavyRust3_1K", new TileSize(0.2, 0.2));
+        var candidate = Candidate(Loose("TCom_HeavyRust3_1K_albedo.tif", [1]));
+
+        // Act
+        sut.Archive(candidate, "Heavy Rust 3", library, move: false);
+
+        // Assert
+        SetInfoFile.ReadTileSizes(setDirectory)["TCom_HeavyRust3_1K"].ShouldBe(new TileSize(0.2, 0.2));
     }
 
     private DownloadedMap Loose(string fileName, byte[] content)

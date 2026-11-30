@@ -61,12 +61,8 @@
 
                 <TextBlock Grid.Row="4" Text="{x:Static res:Strings.Import_TileSize}" />
                 <TextBox Grid.Row="4" Grid.Column="1" Width="120" HorizontalAlignment="Left" Text="{Binding TileSizeText, UpdateSourceTrigger=PropertyChanged}" />
-                <StackPanel Grid.Row="5" Grid.Column="1">
-                    <TextBlock Style="{StaticResource Hint}" Margin="0,2,0,0" Foreground="{StaticResource Accent}"
-                               Text="{Binding TileSizeFromName}" Visibility="{Binding TileSizeFromName, Converter={StaticResource Presence}}" />
-                    <TextBlock Style="{StaticResource Hint}"
+                <TextBlock Grid.Row="5" Grid.Column="1" Style="{StaticResource Hint}"
                            Text="{x:Static res:Strings.Import_TileSizeHint}" />
-                </StackPanel>
                 <TextBlock Grid.Row="6" Text="{x:Static res:Strings.Import_MetersPerUvUnit}" />
                 <TextBox Grid.Row="6" Grid.Column="1" Width="120" HorizontalAlignment="Left" Text="{Binding MetersPerUvUnitText, UpdateSourceTrigger=PropertyChanged}" />
                 <TextBlock Grid.Row="7" Grid.Column="1" Style="{StaticResource Hint}"
