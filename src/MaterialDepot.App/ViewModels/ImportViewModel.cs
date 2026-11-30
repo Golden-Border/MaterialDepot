@@ -11,9 +11,10 @@ using MaterialDepot.Core.Textures;
 namespace MaterialDepot.App.ViewModels;
 
 /// <summary>
-/// The import dialog: names, tiling and an optional material Id for one set and one project.
+/// The import dialog: names, tiling and an optional material Id for one set and one project. The tiling starts from
+/// the set's tile size in the library; without one UVScale stays at 1.
 /// </summary>
-public sealed partial class ImportViewModel(TextureSet set, StrideProject project, IStrideMaterialImporter importer, IDialogService dialogs)
+public sealed partial class ImportViewModel(TextureSet set, TileSize? tileSize, StrideProject project, IStrideMaterialImporter importer, IDialogService dialogs)
     : ObservableObject
 {
     private bool updatingUvScale;
@@ -31,13 +32,6 @@ public sealed partial class ImportViewModel(TextureSet set, StrideProject projec
     /// </summary>
     public string TargetName { get; init; } = project.Name;
 
-    /// <summary>
-    /// The tile size textures.com puts into some file names (<c>_4x4_</c>), as a hint; it is not applied on its own.
-    /// </summary>
-    public string TileSizeFromName { get; } = TextureSetNaming.TileSizeMeters(set.Albedo?.BaseName ?? string.Empty) is { } size
-        ? string.Format(Strings.Import_TileSizeFromName, Format(size))
-        : string.Empty;
-
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(MaterialNote))]
     [NotifyCanExecuteChangedFor(nameof(ImportCommand))]
@@ -52,12 +46,12 @@ public sealed partial class ImportViewModel(TextureSet set, StrideProject projec
     public partial string MaterialDirectory { get; set; } = project.MaterialDirectory;
 
     /// <summary>
-    /// The edge length of one texture tile in metres, as textures.com states it (20 x 20 cm gives 0.2). Optional: with it,
-    /// UVScale is set to the real-world tiling. It starts empty and UVScale at 1, because a 20 cm rust tile at its real
-    /// size blurred into plain brown from the game camera.
+    /// Width x height of one texture tile in metres, as textures.com states it (20 x 20 cm gives 0.2). With it, UVScale
+    /// is set to the real-world tiling. It starts with the size stored in the library; without one it is empty and
+    /// UVScale stays at 1, because a 20 cm rust tile at its real size blurred into plain brown from the game camera.
     /// </summary>
     [ObservableProperty]
-    public partial string TileSizeText { get; set; } = string.Empty;
+    public partial string TileSizeText { get; set; } = Measures.Format(tileSize);
 
     /// <summary>
     /// How many metres one UV unit covers on the meshes the material goes on.
@@ -67,7 +61,7 @@ public sealed partial class ImportViewModel(TextureSet set, StrideProject projec
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ImportCommand))]
-    public partial string UvScaleText { get; set; } = "1";
+    public partial string UvScaleText { get; set; } = Measures.Format(tileSize is null ? UvScale.One : StrideImportRequest.UvScaleFor(tileSize, 1));
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ImportCommand))]
@@ -106,7 +100,7 @@ public sealed partial class ImportViewModel(TextureSet set, StrideProject projec
             TextureFolderName.Trim(),
             MaterialName.Trim(),
             MaterialDirectory.Trim(),
-            ParseNumber(UvScaleText)!.Value,
+            UvScale.Parse(UvScaleText)!.Value,
             ParseMaterialId());
         IsImporting = true;
         try
@@ -130,7 +124,7 @@ public sealed partial class ImportViewModel(TextureSet set, StrideProject projec
         !IsImporting
         && IsName(MaterialName)
         && IsName(TextureFolderName)
-        && ParseNumber(UvScaleText) is > 0
+        && UvScale.Parse(UvScaleText) is not null
         && (string.IsNullOrWhiteSpace(MaterialIdText) || ParseMaterialId() is not null);
 
     partial void OnTileSizeTextChanged(string value) => UpdateUvScale();
@@ -139,13 +133,14 @@ public sealed partial class ImportViewModel(TextureSet set, StrideProject projec
 
     private void UpdateUvScale()
     {
-        if (updatingUvScale || ParseNumber(TileSizeText) is not > 0 || ParseNumber(MetersPerUvUnitText) is not > 0)
+        var metersPerUvUnit = ParseNumber(MetersPerUvUnitText);
+        if (updatingUvScale || TileSize.Parse(TileSizeText) is not { } size || metersPerUvUnit is not > 0)
         {
             return;
         }
 
         updatingUvScale = true;
-        UvScaleText = Format(StrideImportRequest.UvScaleFor(ParseNumber(TileSizeText)!.Value, ParseNumber(MetersPerUvUnitText)!.Value));
+        UvScaleText = Measures.Format(StrideImportRequest.UvScaleFor(size, metersPerUvUnit.Value));
         updatingUvScale = false;
     }
 
@@ -162,6 +157,4 @@ public sealed partial class ImportViewModel(TextureSet set, StrideProject projec
     /// </summary>
     private static double? ParseNumber(string? text) =>
         double.TryParse(text?.Trim().Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out var value) ? value : null;
-
-    private static string Format(double value) => value.ToString("0.####", CultureInfo.CurrentCulture);
 }

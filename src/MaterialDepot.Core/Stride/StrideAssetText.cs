@@ -37,7 +37,7 @@ internal static class StrideAssetText
     /// The <c>.sdmat</c> that wires the given textures. Albedo, normal and roughness are required;
     /// metallic adds the metalness feature, ambient occlusion the occlusion feature.
     /// </summary>
-    public static string Material(Guid id, IReadOnlyDictionary<PbrMap, StrideAssetReference> textures, double uvScale)
+    public static string Material(Guid id, IReadOnlyDictionary<PbrMap, StrideAssetReference> textures, UvScale uvScale)
     {
         List<string> lines =
         [
@@ -85,8 +85,7 @@ internal static class StrideAssetText
             ]);
         }
 
-        var uv = FormatNumber(uvScale);
-        lines.AddRange(["    Overrides:", $"        UVScale: {{X: {uv}, Y: {uv}}}", "Layers: {}"]);
+        lines.AddRange(["    Overrides:", $"        UVScale: {{X: {FormatNumber(uvScale.X)}, Y: {FormatNumber(uvScale.Y)}}}", "Layers: {}"]);
         return Join(lines);
     }
 

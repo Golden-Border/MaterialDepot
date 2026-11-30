@@ -36,17 +36,21 @@ public sealed class TextureLibraryScanner : ITextureLibraryScanner
             return [];
         }
 
+        var storedSizes = SetInfoFile.ReadTileSizes(directory);
         var folderName = Path.GetFileName(directory);
         var mapsClash = byBase.Values.SelectMany(maps => maps.Keys).GroupBy(map => map).Any(group => group.Count() > 1);
         if (!isRoot && !mapsClash)
         {
             var maps = byBase.Values.SelectMany(m => m).ToDictionary(pair => pair.Key, pair => pair.Value);
-            return [new TextureSet(folderName, directory, maps)];
+            return [WithTileSize(new TextureSet(folderName, directory, maps), storedSizes)];
         }
 
         return byBase.OrderBy(pair => pair.Key, StringComparer.OrdinalIgnoreCase)
-            .Select(pair => new TextureSet(isRoot ? pair.Key : $"{folderName} ({pair.Key})", directory, pair.Value));
+            .Select(pair => WithTileSize(new TextureSet(isRoot ? pair.Key : $"{folderName} ({pair.Key})", directory, pair.Value), storedSizes));
     }
+
+    private static TextureSet WithTileSize(TextureSet set, IReadOnlyDictionary<string, TileSize> storedSizes) =>
+        set with { TileSize = storedSizes.GetValueOrDefault(set.BaseName) ?? TextureSetNaming.TileSizeOf(set.BaseName) };
 
     private static Dictionary<PbrMap, MapFile> PreferredPerMap(IEnumerable<MapFile> files) =>
         files.GroupBy(file => file.Map)

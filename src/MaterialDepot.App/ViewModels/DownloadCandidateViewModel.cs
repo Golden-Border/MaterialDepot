@@ -36,6 +36,17 @@ public sealed partial class DownloadCandidateViewModel(DownloadCandidate candida
     [ObservableProperty]
     public partial string SetName { get; set; } = candidate.LibrarySetName ?? candidate.SuggestedName;
 
+    /// <summary>
+    /// The tile size the file names state, or empty.
+    /// </summary>
+    public string DefaultTileSizeText { get; } = Measures.Format(TextureSetNaming.TileSizeOf(candidate.BaseName));
+
+    /// <summary>
+    /// The real-world size of one tile, stored with the set when it goes into the library; empty stores none.
+    /// </summary>
+    [ObservableProperty]
+    public partial string TileSizeText { get; set; } = Measures.Format(TextureSetNaming.TileSizeOf(candidate.BaseName));
+
     [ObservableProperty]
     public partial ImageSource? Thumbnail { get; set; }
 

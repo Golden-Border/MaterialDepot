@@ -52,6 +52,22 @@ public sealed partial class TextureSetCardViewModel(TextureSet set, string libra
     /// </summary>
     public bool IsNew { get; init; }
 
+    /// <summary>
+    /// The real-world size of one tile as typed; a valid entry changes <see cref="TileSize"/>, an invalid one only
+    /// sets <see cref="IsTileSizeInvalid"/>.
+    /// </summary>
+    [ObservableProperty]
+    public partial string TileSizeText { get; set; } = Measures.Format(set.TileSize);
+
+    /// <summary>
+    /// The size the import starts from; the library stores it when it changes.
+    /// </summary>
+    [ObservableProperty]
+    public partial TileSize? TileSize { get; set; } = set.TileSize;
+
+    [ObservableProperty]
+    public partial bool IsTileSizeInvalid { get; set; }
+
     public async Task LoadThumbnailAsync(ThumbnailLoader loader)
     {
         if (Set.Albedo is not { } albedo || Thumbnail is not null)
@@ -70,6 +86,16 @@ public sealed partial class TextureSetCardViewModel(TextureSet set, string libra
         if (Thumbnail is null)
         {
             PlaceholderText = Strings.Preview_Failed;
+        }
+    }
+
+    partial void OnTileSizeTextChanged(string value)
+    {
+        var parsed = Core.Textures.TileSize.Parse(value);
+        IsTileSizeInvalid = parsed is null && !string.IsNullOrWhiteSpace(value);
+        if (!IsTileSizeInvalid)
+        {
+            TileSize = parsed;
         }
     }
 

@@ -53,7 +53,7 @@ public class StrideAssetTextTests
     public void Material_WithAllMaps_WiresEveryFeature()
     {
         // Act
-        var text = StrideAssetText.Material(Guid.Parse("8e7a48ea-d5dd-4229-9f8a-40cee92cef84"), AllTextures(), 2.5);
+        var text = StrideAssetText.Material(Guid.Parse("8e7a48ea-d5dd-4229-9f8a-40cee92cef84"), AllTextures(), new UvScale(2.5, 2.5));
 
         // Assert
         text.ShouldBe(ForgedIron);
@@ -68,12 +68,22 @@ public class StrideAssetTextTests
         textures.Remove(PbrMap.AmbientOcclusion);
 
         // Act
-        var text = StrideAssetText.Material(Guid.NewGuid(), textures, 1);
+        var text = StrideAssetText.Material(Guid.NewGuid(), textures, UvScale.One);
 
         // Assert
         text.ShouldNotContain("Specular");
         text.ShouldNotContain("Occlusion");
         text.ShouldContain("    DiffuseModel: !MaterialDiffuseLambertModelFeature {}\r\n    Overrides:\r\n        UVScale: {X: 1.0, Y: 1.0}\r\n");
+    }
+
+    [Fact]
+    public void Material_WithDifferentUvScales_WritesXAndYApart()
+    {
+        // Act
+        var text = StrideAssetText.Material(Guid.NewGuid(), AllTextures(), new UvScale(0.5, 0.25));
+
+        // Assert
+        text.ShouldContain("        UVScale: {X: 0.5, Y: 0.25}\r\n");
     }
 
     [Theory]

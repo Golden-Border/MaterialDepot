@@ -20,19 +20,21 @@ public class TextureSetNamingTests
     }
 
     [Theory]
-    [InlineData("TCom_Ground_GravelBlack_4x4_2K", 4.0)]
-    [InlineData("TCom_Wood_PlanksOld3_3.5x3.5_2K", 3.5)]
-    [InlineData("TexturesCom_Ground_FarmlandDry_4.7x4.7_1K", 4.7)]
-    public void TileSizeMeters_ReadsTheSizeToken(string baseName, double expected)
+    [InlineData("TCom_Ground_GravelBlack_4x4_2K", 4.0, 4.0)]
+    [InlineData("TCom_Rock_Base5_2x2_2K", 2.0, 2.0)]
+    [InlineData("TCom_Wood_PlanksOld3_3.5x3.5_2K", 3.5, 3.5)]
+    [InlineData("TexturesCom_Ground_FarmlandDry_4.7x4.7_1K", 4.7, 4.7)]
+    [InlineData("TCom_Wood_Boards_2x1_2K", 2.0, 1.0)]
+    public void TileSizeOf_ReadsTheSizeToken(string baseName, double width, double height)
     {
         // Act & Assert
-        TextureSetNaming.TileSizeMeters(baseName).ShouldBe(expected);
+        TextureSetNaming.TileSizeOf(baseName).ShouldBe(new TileSize(width, height));
     }
 
     [Fact]
-    public void TileSizeMeters_WithoutSizeToken_IsNull()
+    public void TileSizeOf_WithoutSizeToken_IsNull()
     {
         // Act & Assert
-        TextureSetNaming.TileSizeMeters("TCom_HeavyRust3_1K").ShouldBeNull();
+        TextureSetNaming.TileSizeOf("TCom_HeavyRust3_1K").ShouldBeNull();
     }
 }

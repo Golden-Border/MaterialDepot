@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.Input;
 using MaterialDepot.App.Resources;
 using MaterialDepot.App.Services;
 using MaterialDepot.Core.Downloads;
+using MaterialDepot.Core.Textures;
 
 namespace MaterialDepot.App.ViewModels;
 
@@ -72,6 +73,8 @@ public sealed partial class InboxViewModel : ObservableObject
         // The window rescans whenever it is activated, so a name typed before switching to the browser must survive.
         var typedNames = Candidates.Where(item => item.SetName != item.DefaultSetName)
             .ToDictionary(item => item.BaseName, item => item.SetName, StringComparer.OrdinalIgnoreCase);
+        var typedSizes = Candidates.Where(item => item.TileSizeText != item.DefaultTileSizeText)
+            .ToDictionary(item => item.BaseName, item => item.TileSizeText, StringComparer.OrdinalIgnoreCase);
         Candidates.Clear();
         foreach (var candidate in found)
         {
@@ -79,6 +82,11 @@ public sealed partial class InboxViewModel : ObservableObject
             if (typedNames.TryGetValue(candidate.BaseName, out var typed))
             {
                 item.SetName = typed;
+            }
+
+            if (typedSizes.TryGetValue(candidate.BaseName, out var typedSize))
+            {
+                item.TileSizeText = typedSize;
             }
 
             Candidates.Add(item);
@@ -139,10 +147,17 @@ public sealed partial class InboxViewModel : ObservableObject
             return;
         }
 
+        var tileSize = TileSize.Parse(item.TileSizeText);
+        if (tileSize is null && !string.IsNullOrWhiteSpace(item.TileSizeText))
+        {
+            dialogs.ShowError(string.Format(Strings.Inbox_InvalidTileSize, item.TileSizeText.Trim()));
+            return;
+        }
+
         IsBusy = true;
         try
         {
-            var result = await Task.Run(() => archiver.Archive(item.Candidate, setName, libraryRoot, move));
+            var result = await Task.Run(() => archiver.Archive(item.Candidate, setName, libraryRoot, move, tileSize));
             session.NewArrivals.Add(result);
             LastAction = Describe(result, setName);
             if (result.Conflicts.Count > 0)

@@ -142,6 +142,14 @@
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
+                    <StackPanel Margin="0,14,0,0" Orientation="Horizontal">
+                        <TextBlock Text="{x:Static res:Strings.Library_TileSize}" Style="{StaticResource FieldLabel}" />
+                        <TextBox Width="110" Text="{Binding TileSizeText}" AutomationProperties.Name="{x:Static res:Strings.Library_TileSize}"
+                                 ToolTip="{x:Static res:Strings.Library_TileSizeToolTip}" />
+                    </StackPanel>
+                    <TextBlock Style="{StaticResource Hint}" Foreground="{StaticResource Warning}"
+                               Text="{x:Static res:Strings.Library_InvalidTileSize}"
+                               Visibility="{Binding IsTileSizeInvalid, Converter={StaticResource Presence}}" />
                     <StackPanel Margin="0,16,0,0" Orientation="Horizontal">
                         <Button Style="{StaticResource PrimaryButton}" Content="{x:Static res:Strings.Library_Import}" AutomationProperties.AutomationId="ImportButton"
                                 Command="{Binding DataContext.ImportCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />

@@ -154,16 +154,30 @@ public sealed class StrideMaterialImporterTests : IDisposable
     }
 
     [Theory]
-    [InlineData(0.2, 0.5, 2.5)]
-    [InlineData(4.0, 1.0, 0.25)]
-    [InlineData(1.0, 1.0, 1.0)]
-    public void UvScaleFor_DividesTheMetersPerUvUnitByTheTileSize(double tileSize, double metersPerUvUnit, double expected)
+    [InlineData(0.2, 0.2, 0.5, 2.5, 2.5)]
+    [InlineData(4.0, 4.0, 1.0, 0.25, 0.25)]
+    [InlineData(1.0, 1.0, 1.0, 1.0, 1.0)]
+    [InlineData(2.0, 1.0, 1.0, 0.5, 1.0)]
+    public void UvScaleFor_DividesTheMetersPerUvUnitByWidthAndHeight(double width, double height, double metersPerUvUnit, double expectedX, double expectedY)
     {
-        // Act & Assert
-        StrideImportRequest.UvScaleFor(tileSize, metersPerUvUnit).ShouldBe(expected, tolerance: 1e-9);
+        // Act
+        var scale = StrideImportRequest.UvScaleFor(new TileSize(width, height), metersPerUvUnit);
+
+        // Assert
+        scale.X.ShouldBe(expectedX, tolerance: 1e-9);
+        scale.Y.ShouldBe(expectedY, tolerance: 1e-9);
     }
 
-    private StrideImportRequest Request(TextureSet set) => new(set, project, "Heavy Rust 3", "Forged Iron", "Materials", 2.5);
+    [Theory]
+    [InlineData("2.5", 2.5, 2.5)]
+    [InlineData("0,5 x 1", 0.5, 1.0)]
+    public void UvScaleParse_ReadsOneOrTwoNumbers(string text, double expectedX, double expectedY)
+    {
+        // Act & Assert
+        UvScale.Parse(text).ShouldBe(new UvScale(expectedX, expectedY));
+    }
+
+    private StrideImportRequest Request(TextureSet set) => new(set, project, "Heavy Rust 3", "Forged Iron", "Materials", new UvScale(2.5, 2.5));
 
     private TextureSet Set(params PbrMap[] maps) => Set(maps, depth: 8);
 
