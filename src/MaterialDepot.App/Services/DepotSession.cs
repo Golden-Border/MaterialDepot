@@ -20,6 +20,11 @@ public sealed class DepotSession(ISettingsStore settingsStore, ITextureLibrarySc
 
     public IReadOnlyList<TextureSet> Library { get; private set; } = [];
 
+    /// <summary>
+    /// The sets that came from the downloads since the program started.
+    /// </summary>
+    public NewArrivals NewArrivals { get; } = new();
+
     public event EventHandler? SettingsChanged;
 
     public event EventHandler? LibraryChanged;

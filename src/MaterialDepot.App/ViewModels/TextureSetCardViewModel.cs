@@ -47,6 +47,11 @@ public sealed partial class TextureSetCardViewModel(TextureSet set, string libra
     [ObservableProperty]
     public partial bool IsInProject { get; set; }
 
+    /// <summary>
+    /// Whether the set came from the downloads since the program started.
+    /// </summary>
+    public bool IsNew { get; init; }
+
     public async Task LoadThumbnailAsync(ThumbnailLoader loader)
     {
         if (Set.Albedo is not { } albedo || Thumbnail is not null)

@@ -20,6 +20,9 @@
         <DockPanel Grid.ColumnSpan="2" Margin="0,0,0,10" LastChildFill="False">
             <TextBlock DockPanel.Dock="Left" Text="{x:Static res:Strings.Library_Search}" Style="{StaticResource FieldLabel}" />
             <TextBox DockPanel.Dock="Left" Width="260" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
+            <CheckBox DockPanel.Dock="Left" Margin="12,0,0,0" VerticalAlignment="Center" Content="{Binding OnlyNewLabel}"
+                      IsChecked="{Binding ShowOnlyNew}" IsEnabled="{Binding HasNewSets}"
+                      ToolTip="{x:Static res:Strings.Library_OnlyNewToolTip}" ToolTipService.ShowOnDisabled="True" />
             <TextBlock DockPanel.Dock="Left" Text="{x:Static res:Strings.Library_Project}" Margin="20,0,12,0" VerticalAlignment="Center" />
             <ComboBox DockPanel.Dock="Left" Width="180" ItemsSource="{Binding Projects}" SelectedItem="{Binding SelectedProject}" DisplayMemberPath="Name" />
             <TextBlock DockPanel.Dock="Left" Text="{x:Static res:Strings.Library_Worktree}" Margin="12,0,12,0" VerticalAlignment="Center"
@@ -101,6 +104,11 @@
                                     Background="#B0000000" Visibility="{Binding HasCloudOnlyMaps, Converter={StaticResource Presence}}"
                                     ToolTip="{x:Static res:Strings.Library_CloudToolTip}">
                                 <TextBlock Text="{x:Static res:Strings.Library_CloudBadge}" Foreground="White" FontSize="10.5" FontWeight="SemiBold" />
+                            </Border>
+                            <Border HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="6" Padding="5,1" CornerRadius="3"
+                                    Background="{StaticResource Accent}" Visibility="{Binding IsNew, Converter={StaticResource Presence}}"
+                                    ToolTip="{x:Static res:Strings.Library_NewToolTip}">
+                                <TextBlock Text="{x:Static res:Strings.Library_NewBadge}" Foreground="White" FontSize="10.5" FontWeight="SemiBold" />
                             </Border>
                         </Grid>
                         <TextBlock Margin="0,6,0,0" Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}" />
